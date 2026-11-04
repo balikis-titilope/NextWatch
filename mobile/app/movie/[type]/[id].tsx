@@ -54,20 +54,34 @@ function formatSeasonsEpisodes(seasons: number | null, episodes: number | null):
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
+const CAST_SIZE = 72;
+
 function CastAvatar({ name, profilePath }: { name: string; profilePath: string | null }) {
   const theme = useTheme();
   const uri = castPhotoUrl(profilePath);
 
   return (
-    <View className="w-16 items-center gap-1.5">
+    <View className="w-20 items-center gap-1.5">
       {uri ? (
-        <Image source={{ uri }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+        // TMDB cast photos are 2:3 portraits. A centered square crop cut off the
+        // head, so the photo is drawn at full 2:3 height and pinned to the top of
+        // the circle, which shows the head and shoulders.
+        <View
+          style={{ width: CAST_SIZE, height: CAST_SIZE, borderRadius: CAST_SIZE / 2 }}
+          className="overflow-hidden bg-bg-secondary"
+        >
+          <Image
+            source={{ uri }}
+            style={{ width: CAST_SIZE, height: CAST_SIZE * 1.5 }}
+            resizeMode="cover"
+          />
+        </View>
       ) : (
         <View
-          style={{ width: 56, height: 56, borderRadius: 28 }}
+          style={{ width: CAST_SIZE, height: CAST_SIZE, borderRadius: CAST_SIZE / 2 }}
           className="items-center justify-center bg-bg-secondary"
         >
-          <Ionicons name="person-outline" size={24} color={theme["text-disabled"]} />
+          <Ionicons name="person-outline" size={30} color={theme["text-disabled"]} />
         </View>
       )}
       <Text numberOfLines={2} className="text-center font-caption text-caption text-text-secondary">
