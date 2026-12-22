@@ -165,11 +165,15 @@ export interface WatchProvider {
 
 // Mirrors GET /movies/{media_type}/{id}'s watch_providers, already
 // resolved server side to the requesting user's own country (spec 0005
-// AC-7).
+// AC-7). free merges TMDB's free and ad supported lists; link is TMDB's
+// page for the title in that country (it lists every offer and opens the
+// provider), or null when TMDB has none.
 export interface WatchProviders {
   stream: WatchProvider[];
   rent: WatchProvider[];
   buy: WatchProvider[];
+  free: WatchProvider[];
+  link: string | null;
 }
 
 // Mirrors GET /movies/{media_type}/{id}'s full response shape

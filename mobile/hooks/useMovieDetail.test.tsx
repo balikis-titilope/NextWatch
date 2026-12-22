@@ -29,7 +29,7 @@ const DETAIL = {
   cast: [{ name: "Matthew McConaughey", profile_path: "/mm.jpg" }],
   director: ["Christopher Nolan"],
   trailer_key: "abc123",
-  watch_providers: { stream: [], rent: [], buy: [] },
+  watch_providers: { stream: [], rent: [], buy: [], free: [], link: null },
   user_rating: null,
 };
 

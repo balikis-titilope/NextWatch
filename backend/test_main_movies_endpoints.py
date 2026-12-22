@@ -204,9 +204,9 @@ class MovieDetailEndpointTests(MovieEndpointsTestCase):
         self.assertIn("profile_path", cast[0])
         self.assertIn("name", cast[0])
 
-    def test_watch_providers_has_exactly_the_three_category_keys(self):
+    def test_watch_providers_has_exactly_the_category_keys_and_a_link(self):
         providers = self.client.get(f"/movies/movie/{self.known_id}").json()["watch_providers"]
-        self.assertEqual(set(providers.keys()), {"stream", "rent", "buy"})
+        self.assertEqual(set(providers.keys()), {"stream", "rent", "buy", "free", "link"})
 
     def test_no_usable_taste_signal_gives_a_null_predicted_score_and_needs_no_model(self):
         embedder.reset_for_tests()

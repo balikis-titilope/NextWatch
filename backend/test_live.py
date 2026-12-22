@@ -33,6 +33,9 @@ from db import embedder, engine  # noqa: E402
 from db.catalog import EMBEDDING_DIM, EMBEDDING_MODEL  # noqa: E402
 
 
+EMPTY_PROVIDERS = {"stream": [], "rent": [], "buy": [], "free": [], "link": None}
+
+
 class FakeModel:
     """Encodes any text to the same unit vector, and counts the calls."""
     def __init__(self):
@@ -402,7 +405,7 @@ class WatchProviderTests(LiveTestCase):
     def test_tmdb_failure_with_no_cache_gives_empty_providers_not_an_error(self):
         with patch.object(r, "fetch_provider_results", side_effect=requests.exceptions.Timeout("slow")):
             result = r.get_watch_providers(50, "movie", "GB")
-        self.assertEqual(result, {"stream": [], "rent": [], "buy": []})
+        self.assertEqual(result, EMPTY_PROVIDERS)
         self.assertIsNone(self.cached("GB"))
 
     def test_the_call_uses_a_three_second_timeout_and_no_retries(self):
@@ -423,8 +426,34 @@ class WatchProviderTests(LiveTestCase):
 
     def test_the_stored_payload_shape_maps_to_the_api_shape(self):
         payload = {"flatrate": [{"provider_name": "A", "logo_path": "/a"}], "rent": [], "buy": []}
-        self.assertEqual(r.providers_response(payload), {"stream": [{"name": "A", "logo_path": "/a"}], "rent": [], "buy": []})
-        self.assertEqual(r.providers_response(None), {"stream": [], "rent": [], "buy": []})
+        self.assertEqual(
+            r.providers_response(payload),
+            {**EMPTY_PROVIDERS, "stream": [{"name": "A", "logo_path": "/a"}]},
+        )
+        self.assertEqual(r.providers_response(None), EMPTY_PROVIDERS)
+
+    def test_free_merges_free_and_ads_without_duplicates_and_carries_the_link(self):
+        results = {"GB": {
+            "link": "https://www.themoviedb.org/movie/50/watch?locale=GB",
+            "free": [{"provider_name": "Tubi", "logo_path": "/t.png"}],
+            "ads": [
+                {"provider_name": "Tubi", "logo_path": "/t.png"},
+                {"provider_name": "Pluto TV", "logo_path": "/p.png"},
+            ],
+        }}
+        with patch.object(r, "fetch_provider_results", return_value=results):
+            result = r.get_watch_providers(50, "movie", "GB")
+        self.assertEqual(
+            result["free"],
+            [{"name": "Tubi", "logo_path": "/t.png"}, {"name": "Pluto TV", "logo_path": "/p.png"}],
+        )
+        self.assertEqual(result["link"], "https://www.themoviedb.org/movie/50/watch?locale=GB")
+
+    def test_a_row_cached_before_free_and_link_existed_reads_as_empty_and_null(self):
+        old = {"flatrate": [], "rent": [], "buy": [{"provider_name": "Sky", "logo_path": "/s.png"}]}
+        result = r.providers_response(old)
+        self.assertEqual(result["free"], [])
+        self.assertIsNone(result["link"])
 
 
 class FindTitleAfterStoreTests(LiveTestCase):

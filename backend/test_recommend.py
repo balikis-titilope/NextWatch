@@ -82,11 +82,16 @@ class ResolveWatchProvidersTests(unittest.TestCase):
 
     def test_empty_input_returns_all_empty_categories_not_a_crash(self):
         result = recommend.resolve_watch_providers({}, None)
-        self.assertEqual(result, {"stream": [], "rent": [], "buy": []})
+        self.assertEqual(result, {"stream": [], "rent": [], "buy": [], "free": [], "link": None})
 
     def test_none_input_is_treated_as_empty(self):
         result = recommend.resolve_watch_providers(None, "GB")
-        self.assertEqual(result, {"stream": [], "rent": [], "buy": []})
+        self.assertEqual(result, {"stream": [], "rent": [], "buy": [], "free": [], "link": None})
+
+    def test_the_region_link_is_passed_through(self):
+        result = recommend.resolve_watch_providers(self.providers, "GB")
+        self.assertEqual(result["link"], "https://example.com/gb")
+        self.assertIsNone(recommend.resolve_watch_providers(self.providers, "FR")["link"])
 
     def test_every_provider_carries_a_logo_path_not_just_a_name(self):
         # AC-7: "include each provider's logo path, not just its name".

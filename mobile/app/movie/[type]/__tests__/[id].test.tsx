@@ -47,6 +47,8 @@ const FULL_MOVIE_DETAIL = {
     stream: [{ name: "Netflix", logo_path: "/netflix.jpg" }],
     rent: [],
     buy: [],
+    free: [],
+    link: "https://www.themoviedb.org/movie/1/watch?locale=NG",
   },
   user_rating: null,
 };
@@ -176,10 +178,68 @@ describe("MovieDetailScreen", () => {
     expect(screen.getByText("Netflix")).toBeOnTheScreen();
   });
 
+  test("a Free tab appears first and is selected by default when free providers exist", async () => {
+    (useMovieDetail as jest.Mock).mockReturnValue(
+      mockDetailQuery({
+        data: {
+          ...FULL_MOVIE_DETAIL,
+          watch_providers: {
+            ...FULL_MOVIE_DETAIL.watch_providers,
+            free: [{ name: "Tubi", logo_path: "/tubi.jpg" }],
+          },
+        },
+      }),
+    );
+
+    await render(<MovieDetailScreen />);
+
+    expect(screen.getByText("Free")).toBeOnTheScreen();
+    expect(screen.getByText("Tubi")).toBeOnTheScreen();
+    expect(screen.queryByText("Netflix")).not.toBeOnTheScreen();
+  });
+
+  test("tapping a provider opens TMDB's page for the title", async () => {
+    (useMovieDetail as jest.Mock).mockReturnValue(mockDetailQuery({ data: FULL_MOVIE_DETAIL }));
+    const openURLSpy = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    const user = userEvent.setup();
+
+    await render(<MovieDetailScreen />);
+    await user.press(screen.getByLabelText("Open Netflix options"));
+
+    expect(openURLSpy).toHaveBeenCalledWith("https://www.themoviedb.org/movie/1/watch?locale=NG");
+  });
+
+  test("providers are plain, not tappable, when TMDB gave no link", async () => {
+    (useMovieDetail as jest.Mock).mockReturnValue(
+      mockDetailQuery({
+        data: {
+          ...FULL_MOVIE_DETAIL,
+          watch_providers: { ...FULL_MOVIE_DETAIL.watch_providers, link: null },
+        },
+      }),
+    );
+
+    await render(<MovieDetailScreen />);
+
+    expect(screen.getByText("Netflix")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Open Netflix options")).not.toBeOnTheScreen();
+  });
+
+  test("credits JustWatch next to the availability data", async () => {
+    (useMovieDetail as jest.Mock).mockReturnValue(mockDetailQuery({ data: FULL_MOVIE_DETAIL }));
+
+    await render(<MovieDetailScreen />);
+
+    expect(screen.getByText("Availability data by JustWatch")).toBeOnTheScreen();
+  });
+
   test("Where to Watch section is omitted entirely when no providers exist in any category (AC-7 fallback)", async () => {
     (useMovieDetail as jest.Mock).mockReturnValue(
       mockDetailQuery({
-        data: { ...FULL_MOVIE_DETAIL, watch_providers: { stream: [], rent: [], buy: [] } },
+        data: {
+          ...FULL_MOVIE_DETAIL,
+          watch_providers: { stream: [], rent: [], buy: [], free: [], link: null },
+        },
       }),
     );
 

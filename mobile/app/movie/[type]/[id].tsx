@@ -91,16 +91,21 @@ function CastAvatar({ name, profilePath }: { name: string; profilePath: string |
   );
 }
 
+// Free is first so a no-cost option is the tab a user lands on when there is one.
 const WATCH_TABS = [
+  { key: "free", label: "Free" },
   { key: "stream", label: "Stream" },
   { key: "rent", label: "Rent" },
   { key: "buy", label: "Buy" },
 ] as const;
 type WatchTabKey = (typeof WATCH_TABS)[number]["key"];
 
-function ProviderLogo({ provider }: { provider: WatchProvider }) {
+// TMDB gives one link per title and country, not one per provider, so every
+// logo opens the same page: it lists each offer and sends the user on to the
+// provider. With no link the logo is plain, as before.
+function ProviderLogo({ provider, link }: { provider: WatchProvider; link: string | null }) {
   const uri = providerLogoUrl(provider.logo_path);
-  return (
+  const content = (
     <View className="items-center gap-1">
       {uri ? (
         <Image source={{ uri }} style={{ width: 40, height: 40, borderRadius: 8 }} />
@@ -122,6 +127,17 @@ function ProviderLogo({ provider }: { provider: WatchProvider }) {
         </Text>
       ) : null}
     </View>
+  );
+
+  if (!link) return content;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`Open ${provider.name ?? "provider"} options`}
+      onPress={() => void Linking.openURL(link)}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -150,9 +166,16 @@ function WhereToWatch({ providers }: { providers: MovieDetail["watch_providers"]
         contentContainerStyle={{ gap: 16, paddingTop: 12 }}
       >
         {providers[activeTab].map((provider, index) => (
-          <ProviderLogo key={`${provider.name ?? "provider"}-${index}`} provider={provider} />
+          <ProviderLogo
+            key={`${provider.name ?? "provider"}-${index}`}
+            provider={provider}
+            link={providers.link}
+          />
         ))}
       </ScrollView>
+      <Text className="mt-2 font-caption text-caption text-text-secondary">
+        Availability data by JustWatch
+      </Text>
     </View>
   );
 }

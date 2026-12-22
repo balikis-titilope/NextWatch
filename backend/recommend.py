@@ -364,36 +364,56 @@ def cards_from_ranked(ranked, ceiling, score_key="taste_similarity"):
 # ---------- WATCH PROVIDERS ----------
 
 PROVIDER_TIMEOUT_SECONDS = 3  # one short call, no retries (spec 0013, AC-5)
-_PROVIDER_KEYS = ("flatrate", "rent", "buy")
+_PROVIDER_KEYS = ("flatrate", "rent", "buy", "free", "ads")
 
 def resolve_provider_payload(results, country):
     """
     The full multi country watch/providers payload resolved down to one region
     (the requested country, then NG, then US, spec 0005 AC-7), kept as
-    {flatrate, rent, buy}, each a list of {provider_name, logo_path}. This is
-    the form stored in watch_provider_cache.
+    {flatrate, rent, buy, free, ads, link}: each category a list of
+    {provider_name, logo_path}, and link TMDB's page for the title in that
+    region. This is the form stored in watch_provider_cache.
     """
     results = results or {}
     region = results.get(country) if country else None
     if region is None:
         region = results.get("NG") or results.get("US") or {}
-    return {
+    payload = {
         key: [
             {"provider_name": p.get("provider_name"), "logo_path": p.get("logo_path")}
             for p in region.get(key, [])
         ]
         for key in _PROVIDER_KEYS
     }
+    payload["link"] = region.get("link")
+    return payload
 
 def providers_response(payload):
-    """A stored payload as the API shape: stream, rent, buy, each {name, logo_path}."""
+    """
+    A stored payload as the API shape: stream, rent, buy and free, each
+    {name, logo_path}, plus link. free merges TMDB's free and ad supported
+    lists (one provider can appear in both), and link is null when TMDB gave
+    none. Rows cached before free/link existed read as empty / null.
+    """
     payload = payload or {}
-    def listed(key):
-        return [
-            {"name": p.get("provider_name"), "logo_path": p.get("logo_path")}
-            for p in payload.get(key, [])
-        ]
-    return {"stream": listed("flatrate"), "rent": listed("rent"), "buy": listed("buy")}
+    def listed(*keys):
+        seen = set()
+        out = []
+        for key in keys:
+            for p in payload.get(key) or []:
+                name = p.get("provider_name")
+                if name is not None and name in seen:
+                    continue
+                seen.add(name)
+                out.append({"name": name, "logo_path": p.get("logo_path")})
+        return out
+    return {
+        "stream": listed("flatrate"),
+        "rent": listed("rent"),
+        "buy": listed("buy"),
+        "free": listed("free", "ads"),
+        "link": payload.get("link"),
+    }
 
 def resolve_watch_providers(watch_providers_json, country):
     """Spec 0005 AC-7: the multi country payload resolved to one country, in the API shape."""
