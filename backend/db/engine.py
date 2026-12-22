@@ -258,6 +258,7 @@ SELECT m.id, m.media_type, m.title, m.original_language, m.release_date, m.genre
 FROM movies m
 WHERE (%(media_type)s::text IS NULL OR m.media_type = %(media_type)s)
   {_FILTERS_SQL}
+  {_RATED_BY_USER_SQL}
 ORDER BY m.popularity DESC NULLS LAST, m.id, m.media_type
 LIMIT %(limit)s
 """
@@ -293,13 +294,13 @@ def browse_titles(cur, language=None, actor=None, start_year=None, end_year=None
     params = _filter_params(language, actor, start_year, end_year, genre)
     params["media_type"] = None if media_type in (None, "both") else media_type
     params["limit"] = max(int(limit), 0)
+    params["user_id"] = user_id  # None leaves nothing out; a user id leaves out their rated titles
     keys = ("id", "media_type", "title", "original_language", "release_date", "genres", "poster_path")
     if taste_vector is None:
         cur.execute(_BROWSE_SQL, params)
     else:
         keys += ("taste_similarity",)
         params["taste"] = vector_literal(taste_vector)
-        params["user_id"] = user_id
         params["pool"] = max(params["limit"], PERSONALIZE_POOL)
         cur.execute(_BROWSE_PERSONAL_SQL, params)
     return [dict(zip(keys, row)) for row in cur.fetchall()]

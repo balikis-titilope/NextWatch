@@ -16,11 +16,11 @@ export function useRateMovie() {
     onSuccess: (_, vars) => {
       // AC-6: Movie Detail's user_rating reflects this immediately; the
       // ratings list feeds "Because you liked" row eligibility (AC-13).
-      // Not invalidating /recommend or /movies/trending here -- their
-      // scores would technically shift too, but refetching every list on
-      // every single star tap isn't worth the flicker for what settles
-      // naturally on the next normal refetch.
-      queryClient.invalidateQueries({ queryKey: ["movies", vars.media_type, vars.movie_id] });
+      // The Home rows (trending, popular, similar) and /recommend never
+      // list a title the user rated, so they refetch too -- the same
+      // invalidation useDeleteRating does when a rating is removed.
+      queryClient.invalidateQueries({ queryKey: ["movies"] });
+      queryClient.invalidateQueries({ queryKey: ["recommend"] });
       queryClient.invalidateQueries({ queryKey: ["me", "ratings"] });
     },
   });

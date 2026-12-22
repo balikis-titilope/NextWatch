@@ -59,6 +59,23 @@ describe("useRateMovie", () => {
     });
   });
 
+  test("on success, invalidates the movie lists and recommendations so a rated title leaves Home", async () => {
+    (apiFetch as jest.Mock).mockResolvedValue({
+      status: "saved",
+      movie_id: 42,
+      media_type: "movie",
+      rating: 5,
+    });
+    const { client, wrapper } = makeWrapper();
+    const invalidateSpy = jest.spyOn(client, "invalidateQueries");
+
+    const { result } = await renderHook(() => useRateMovie(), { wrapper });
+    result.current.mutate({ movie_id: 42, media_type: "movie", rating: 5 });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["recommend"] });
+  });
+
   test("on success, invalidates this title's detail cache so user_rating refreshes (AC-6)", async () => {
     (apiFetch as jest.Mock).mockResolvedValue({
       status: "saved",
@@ -73,7 +90,8 @@ describe("useRateMovie", () => {
     result.current.mutate({ movie_id: 42, media_type: "movie", rating: 5 });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["movies", "movie", 42] });
+    // ["movies"] is the prefix of this title's ["movies", "movie", 42] detail key.
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["movies"] });
   });
 
   test("on success, invalidates the ratings list cache so 'Because you liked' rows refresh (AC-13)", async () => {

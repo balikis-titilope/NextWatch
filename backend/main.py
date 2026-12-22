@@ -433,7 +433,7 @@ def similar_movies_by_id(media_type: Literal["movie", "tv"], id: int, top_n: int
         raise HTTPException(status_code=404, detail=f"{media_type.capitalize()} {id} could not be found")
 
     with connection() as conn, conn.cursor() as cur:
-        ranked = rank_titles(cur, source_vector, top_n=top_n, exclude=[(id, media_type)])
+        ranked = rank_titles(cur, source_vector, top_n=top_n, user_id=user_id, exclude=[(id, media_type)])
     return cards_from_ranked(ranked, 1.0, score_key="similarity")
 
 @app.get("/movies/{title}/similar")
@@ -621,8 +621,8 @@ def browse_movies(
     with connection() as conn, conn.cursor() as cur:
         rows = browse_titles(
             cur, language=language, actor=actor, start_year=start_year, end_year=end_year,
-            media_type=media_type, limit=limit, taste_vector=taste, user_id=user_id,
-            genre=genre,
+            media_type=media_type, limit=limit, taste_vector=taste,
+            user_id=user_id if personalized else None, genre=genre,
         )
     for row in rows:
         if "taste_similarity" in row:
