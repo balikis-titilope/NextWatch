@@ -19,7 +19,7 @@ _Steps derived from spec 0009's acceptance criteria (index.md and its four child
 
 ## Commands
 
-- [ ] `grep -n "bundleIdentifier\|package:" mobile/app.config.ts` → both set to `com.nextwatch.app` → AC-1 (app-identity-build-config)
+- [ ] `grep -n "bundleIdentifier\|package:" mobile/app.config.ts` → both set to `com.nextwatch.myapp` → AC-1 (app-identity-build-config)
 - [ ] `cat mobile/eas.json` → `build.development`, `build.preview`, `build.production` all present; `submit.production.ios`, `submit.production.android` present; `cli.appVersionSource` is `"remote"` → AC-2, AC-3, AC-4 (app-identity-build-config)
 - [ ] `curl -i $EXPO_PUBLIC_API_BASE_URL/legal/privacy-policy` → 200, HTML body, no `Authorization` header sent → AC-1 (legal-screens-consent)
 - [ ] `curl -i $EXPO_PUBLIC_API_BASE_URL/legal/terms` → 200, HTML body → AC-1

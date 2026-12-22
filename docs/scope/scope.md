@@ -183,7 +183,7 @@ Closes the three items previously listed as deferred (privacy policy, terms, acc
 spec [0009](../specs/0009-app-store-submission-readiness/index.md) · code in `mobile/app/(auth)/signup.tsx`, `mobile/app/(tabs)/profile.tsx`, `mobile/app.config.ts`, `mobile/eas.json`, `backend/main.py`, `backend/auth.py`, `backend/db/migrations/`, `backend/db/import_data.py`, `backend/requirements.txt`
 - [x] Design it (spec): `/architect app store submission readiness`
 - [ ] Build it: `/develop app store submission readiness`
-  - [x] App identity and build config: bundle identifier, package name, `eas.json` build and submit profiles (AC-4) -- `com.nextwatch.app`, three build profiles, remote versioning; `eas credentials` and store enrollment (task 4-5) are manual prerequisites, not yet done
+  - [x] App identity and build config: bundle identifier, package name, `eas.json` build and submit profiles (AC-4) -- `com.nextwatch.myapp`, three build profiles, remote versioning; `eas credentials` and store enrollment (task 4-5) are manual prerequisites, not yet done
   - [x] Legal screens and consent: privacy policy, terms, and support pages, linked from signup and Profile (AC-1)
   - [x] Account deactivation and deletion: schema change, server side gate, the web deletion form, the daily purge job, and the mobile deactivate/reactivate flows (AC-2, AC-3) -- migration renumbered `0005_account_deactivation.sql` (0004 taken by the concurrent TV-show-support build), applied and confirmed live
   - [ ] Store metadata and privacy declarations: Apple App Privacy details and Google Play Data Safety form (AC-5) -- pure console configuration, no code; blocked on the Apple/Google developer accounts from task above

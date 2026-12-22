@@ -20,10 +20,10 @@ const config: ExpoConfig = {
   newArchEnabled: true,
   ios: {
     supportsTablet: true,
-    bundleIdentifier: "com.nextwatch.app",
+    bundleIdentifier: "com.nextwatch.myapp",
   },
   android: {
-    package: "com.nextwatch.app",
+    package: "com.nextwatch.myapp",
     adaptiveIcon: {
       backgroundColor: "#1A1612",
       foregroundImage: "./assets/android-icon-foreground.png",

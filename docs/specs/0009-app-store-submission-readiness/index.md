@@ -42,7 +42,7 @@ Pieces shared across more than one child, so they are decided once here rather t
 
 - **Legal and deletion web routes share one backend base.** `GET /legal/privacy-policy`, `GET /legal/terms`, `GET /legal/support`, and the `GET`/`POST /legal/delete-account` form all live on the existing FastAPI backend, under the same `EXPO_PUBLIC_API_BASE_URL` domain the mobile app already calls. No new hosting target. `POST /legal/delete-account` alone is rate limited (`slowapi`), since it is the only one of the four that checks a password.
 - **One new secret, used by account deletion only**: `SUPABASE_SERVICE_ROLE_KEY`, needed to hard delete the Supabase Auth user at purge time. Never referenced by the mobile app or any `EXPO_PUBLIC_` variable.
-- **The bundle identifier decided in the app identity child (`com.nextwatch.app`) is what both the EAS submit profiles and the store metadata child's console entries are configured against.** Keep it consistent across `app.config.ts`, `eas.json`, App Store Connect, and Play Console.
+- **The bundle identifier decided in the app identity child (`com.nextwatch.myapp`) is what both the EAS submit profiles and the store metadata child's console entries are configured against.** Keep it consistent across `app.config.ts`, `eas.json`, App Store Connect, and Play Console.
 - **The account deletion flow's actual behavior (30 day grace period, then a real delete) is what the store metadata child declares in the Data Safety form's deletion fields.** If the deletion child's design changes, the declaration in the metadata child must be updated to match, or the app's own store listing becomes inaccurate.
 
 ## Build plan

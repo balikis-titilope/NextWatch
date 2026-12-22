@@ -10,7 +10,7 @@ Gives the app a real bundle identifier and package name, and sets up EAS Build a
 - As the engineer, I want a working `eas.json` and a real app identity so I can produce a build to test on device and eventually submit to both stores.
 
 **Acceptance criteria**:
-- **AC-1**: `app.config.ts` sets `ios.bundleIdentifier` and `android.package` to `com.nextwatch.app`.
+- **AC-1**: `app.config.ts` sets `ios.bundleIdentifier` and `android.package` to `com.nextwatch.myapp`.
 - **AC-2**: `eas.json` defines `development`, `preview`, and `production` build profiles.
 - **AC-3**: `eas.json` defines submit profiles for both `ios` and `android`, referencing the same bundle identifier and package name.
 - **AC-4**: Build number (iOS) and version code (Android) are managed remotely by EAS, not bumped by hand in `app.config.ts`.
@@ -18,7 +18,7 @@ Gives the app a real bundle identifier and package name, and sets up EAS Build a
 
 ## Decision
 
-**Chosen option**: `com.nextwatch.app` as the bundle identifier and package name, three EAS build profiles, EAS's own remote credential management, and EAS's remote build number and version code auto increment. Full comparison against a manual versioning approach: see [rationale.md](../rationale.md).
+**Chosen option**: `com.nextwatch.myapp` as the bundle identifier and package name, three EAS build profiles, EAS's own remote credential management, and EAS's remote build number and version code auto increment. Full comparison against a manual versioning approach: see [rationale.md](../rationale.md).
 
 **Implementation skills**: `eas-workflows` (`wshobson/agents`, `mobile/.agents/skills/eas-workflows/`), for any CI automation of these EAS builds later.
 
@@ -39,7 +39,7 @@ Gives the app a real bundle identifier and package name, and sets up EAS Build a
 | `eas submit --platform android` | the Google Play service account JSON used to authenticate | same, provided once through `eas credentials` |
 
 **Key invariants**:
-- The bundle identifier and package name, once used in a real submission, cannot be changed without becoming a different app in each store's eyes; treat `com.nextwatch.app` as fixed from the first submission onward.
+- The bundle identifier and package name, once used in a real submission, cannot be changed without becoming a different app in each store's eyes; treat `com.nextwatch.myapp` as fixed from the first submission onward.
 - No signing key, provisioning profile, or service account file is ever committed to the repository.
 
 **Security model**: not applicable in the usual sense (no user data), but the EAS credentials themselves (the App Store Connect API key, the Play service account JSON) are real secrets; remote EAS credential management, not local `credentials.json`, is the reason this spec avoids them ever touching version control.
@@ -55,7 +55,7 @@ Gives the app a real bundle identifier and package name, and sets up EAS Build a
 
 ## Build plan
 
-1. Set `ios.bundleIdentifier` and `android.package` to `com.nextwatch.app` in `mobile/app.config.ts`, satisfies **AC-1**
+1. Set `ios.bundleIdentifier` and `android.package` to `com.nextwatch.myapp` in `mobile/app.config.ts`, satisfies **AC-1**
 2. Create `mobile/eas.json` with `development`, `preview`, and `production` build profiles, and `ios`/`android` submit profiles, satisfies **AC-2**, **AC-3**
 3. Set `cli.appVersionSource: "remote"` in `eas.json` so build number and version code auto increment, satisfies **AC-4**
 4. Run `eas credentials` to set up remote signing for both platforms once developer accounts exist, satisfies **AC-5**
@@ -67,7 +67,7 @@ Gives the app a real bundle identifier and package name, and sets up EAS Build a
 
 **Negative / tradeoffs**: EAS Build is a paid service beyond its free tier at real usage volume; the engineer should check current EAS pricing against expected build frequency before relying on it for every CI run.
 
-**Neutral**: `com.nextwatch.app` is a placeholder style identifier (no owned domain behind it); acceptable for a first submission, but note that changing it later means starting over as a new app in both stores' eyes.
+**Neutral**: `com.nextwatch.myapp` is a placeholder style identifier (no owned domain behind it); acceptable for a first submission, but note that changing it later means starting over as a new app in both stores' eyes.
 
 ## Follow-up
 
