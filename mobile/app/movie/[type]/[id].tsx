@@ -142,7 +142,8 @@ function ProviderLogo({ provider, link }: { provider: WatchProvider; link: strin
 }
 
 function WhereToWatch({ providers }: { providers: MovieDetail["watch_providers"] }) {
-  const nonEmpty = WATCH_TABS.filter((tab) => providers[tab.key].length > 0);
+  // An older backend (not yet redeployed) has no free list or link; treat them as empty.
+  const nonEmpty = WATCH_TABS.filter((tab) => (providers[tab.key]?.length ?? 0) > 0);
   const [activeTab, setActiveTab] = useState<WatchTabKey | null>(nonEmpty[0]?.key ?? null);
 
   if (nonEmpty.length === 0 || activeTab === null) return null;
@@ -169,7 +170,7 @@ function WhereToWatch({ providers }: { providers: MovieDetail["watch_providers"]
           <ProviderLogo
             key={`${provider.name ?? "provider"}-${index}`}
             provider={provider}
-            link={providers.link}
+            link={providers.link ?? null}
           />
         ))}
       </ScrollView>
