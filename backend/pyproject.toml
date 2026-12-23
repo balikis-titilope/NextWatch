@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "nextwatch"
 version = "0.1.0"
 description = "Movie Recommendation System"
+# onnxruntime (via fastembed) has no wheels past 3.14, so cap the build below 3.15.
+requires-python = ">=3.11,<3.15"
 dependencies = [
     "fastapi[standard]>=0.110.0",
     "uvicorn[standard]>=0.29.0",
