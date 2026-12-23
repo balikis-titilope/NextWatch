@@ -54,14 +54,14 @@ function formatSeasonsEpisodes(seasons: number | null, episodes: number | null):
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
-const CAST_SIZE = 72;
+const CAST_SIZE = 96;
 
 function CastAvatar({ name, profilePath }: { name: string; profilePath: string | null }) {
   const theme = useTheme();
   const uri = castPhotoUrl(profilePath);
 
   return (
-    <View className="w-20 items-center gap-1.5">
+    <View className="w-24 items-center gap-1.5">
       {uri ? (
         // TMDB cast photos are 2:3 portraits. A centered square crop cut off the
         // head, so the photo is drawn at full 2:3 height and pinned to the top of
