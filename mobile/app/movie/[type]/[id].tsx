@@ -55,6 +55,9 @@ function formatSeasonsEpisodes(seasons: number | null, episodes: number | null):
 }
 
 const CAST_SIZE = 96;
+// Photo width as a share of the circle: 1 fills it edge to edge (shows the top
+// 67% of the portrait); lower shows more of it but leaves edge slivers.
+const CAST_PHOTO_SCALE = 0.88;
 
 function CastAvatar({ name, profilePath }: { name: string; profilePath: string | null }) {
   const theme = useTheme();
@@ -64,15 +67,25 @@ function CastAvatar({ name, profilePath }: { name: string; profilePath: string |
     <View className="w-24 items-center gap-1.5">
       {uri ? (
         // TMDB cast photos are 2:3 portraits. A centered square crop cut off the
-        // head, so the photo is drawn at full 2:3 height and pinned to the top of
-        // the circle, which shows the head and shoulders.
+        // head, so the photo is pinned to the top of the circle, which shows the
+        // head and shoulders. It is drawn slightly narrower than the circle so
+        // more of the portrait fits and chins are not cut; the thin edge slivers
+        // that leaves are filled by the circle's background.
         <View
-          style={{ width: CAST_SIZE, height: CAST_SIZE, borderRadius: CAST_SIZE / 2 }}
+          style={{
+            width: CAST_SIZE,
+            height: CAST_SIZE,
+            borderRadius: CAST_SIZE / 2,
+            alignItems: "center",
+          }}
           className="overflow-hidden bg-bg-secondary"
         >
           <Image
             source={{ uri }}
-            style={{ width: CAST_SIZE, height: CAST_SIZE * 1.5 }}
+            style={{
+              width: CAST_SIZE * CAST_PHOTO_SCALE,
+              height: CAST_SIZE * CAST_PHOTO_SCALE * 1.5,
+            }}
             resizeMode="cover"
           />
         </View>
