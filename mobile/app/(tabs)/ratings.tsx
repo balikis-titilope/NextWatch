@@ -53,11 +53,13 @@ function formatRatedDate(ratedAt: string): string {
 function RatingRow({
   item,
   onOpen,
+  onMoreLike,
   onRate,
   onDelete,
 }: {
   item: RatingEntry;
   onOpen: () => void;
+  onMoreLike: () => void;
   onRate: (rating: number) => void;
   onDelete: () => void;
 }) {
@@ -90,6 +92,17 @@ function RatingRow({
         <Text className="font-caption text-caption text-text-secondary">
           {formatRatedDate(item.rated_at)}
         </Text>
+        {item.rating === 5 ? (
+          <Pressable
+            onPress={onMoreLike}
+            accessibilityRole="button"
+            accessibilityLabel={`More like ${item.title}`}
+            hitSlop={8}
+            className="self-start"
+          >
+            <Text className="font-label text-label text-accent-primary">More like this</Text>
+          </Pressable>
+        ) : null}
       </View>
       <Pressable
         onPress={onDelete}
@@ -169,6 +182,11 @@ export default function RatingsScreen() {
 
   const openMovie = (movieId: number, mediaType: MediaType) =>
     router.push(`/movie/${mediaType}/${movieId}`);
+  const openMoreLike = (entry: RatingEntry) =>
+    router.push({
+      pathname: "/more-like/[type]/[id]",
+      params: { type: entry.media_type, id: String(entry.movie_id), title: entry.title },
+    });
   const handleRate = (movieId: number, mediaType: MediaType, rating: number) =>
     rate.mutate({ movie_id: movieId, media_type: mediaType, rating });
 
@@ -261,6 +279,7 @@ export default function RatingsScreen() {
               <RatingRow
                 item={item}
                 onOpen={() => openMovie(item.movie_id, item.media_type)}
+                onMoreLike={() => openMoreLike(item)}
                 onRate={(rating) => handleRate(item.movie_id, item.media_type, rating)}
                 onDelete={() => setPendingDelete(item)}
               />

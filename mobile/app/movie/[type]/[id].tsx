@@ -194,7 +194,17 @@ function WhereToWatch({ providers }: { providers: MovieDetail["watch_providers"]
   );
 }
 
-function SimilarMoviesRow({ mediaType, movieId }: { mediaType: MediaType; movieId: number }) {
+function SimilarMoviesRow({
+  mediaType,
+  movieId,
+  title,
+  liked,
+}: {
+  mediaType: MediaType;
+  movieId: number;
+  title: string;
+  liked: boolean;
+}) {
   const similar = useSimilarMovies(mediaType, movieId, SIMILAR_TOP_N);
   // PosterCard sizes itself from the shared row width, so the wrapper must
   // match it or neighbouring posters overlap.
@@ -203,7 +213,24 @@ function SimilarMoviesRow({ mediaType, movieId }: { mediaType: MediaType; movieI
 
   return (
     <View className="mt-10">
-      <Text className="font-display-sm text-display-sm px-4 text-text-primary">Similar</Text>
+      <View className="flex-row items-center justify-between px-4">
+        <Text className="font-display-sm text-display-sm text-text-primary">Similar</Text>
+        {liked ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/more-like/[type]/[id]",
+                params: { type: mediaType, id: String(movieId), title },
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`More like ${title}`}
+            hitSlop={8}
+          >
+            <Text className="font-label text-label text-accent-primary">More like this</Text>
+          </Pressable>
+        ) : null}
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -420,7 +447,12 @@ export default function MovieDetailScreen() {
           </View>
         ) : null}
 
-        <SimilarMoviesRow mediaType={movie.media_type} movieId={movie.id} />
+        <SimilarMoviesRow
+          mediaType={movie.media_type}
+          movieId={movie.id}
+          title={movie.title}
+          liked={currentRating === 5}
+        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,6 +1,6 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { Linking } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMovieDetail } from "../../../../hooks/useMovieDetail";
 import { useRateMovie } from "../../../../hooks/useRateMovie";
 import { useSimilarMovies } from "../../../../hooks/useSimilarMovies";
@@ -268,6 +268,46 @@ describe("MovieDetailScreen", () => {
     await render(<MovieDetailScreen />);
 
     expect(screen.getByText("Similar")).toBeOnTheScreen();
+  });
+
+  describe("More like this link", () => {
+    const AVATAR = {
+      id: 19995,
+      media_type: "movie",
+      title: "Avatar",
+      release_date: "2009-12-16",
+      poster_path: "/a.jpg",
+      predicted_score: 49,
+    };
+
+    function renderWithRating(userRating: number | null) {
+      (useMovieDetail as jest.Mock).mockReturnValue(
+        mockDetailQuery({ data: { ...FULL_MOVIE_DETAIL, user_rating: userRating } }),
+      );
+      (useSimilarMovies as jest.Mock).mockReturnValue(mockDetailQuery({ data: [AVATAR] }));
+      return render(<MovieDetailScreen />);
+    }
+
+    test("is shown for a 5-star title and opens the more-like screen", async () => {
+      await renderWithRating(5);
+
+      await userEvent.press(screen.getByRole("button", { name: "More like Interstellar" }));
+
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: "/more-like/[type]/[id]",
+        params: { type: "movie", id: "157336", title: "Interstellar" },
+      });
+    });
+
+    test("is hidden for a 4-star title", async () => {
+      await renderWithRating(4);
+      expect(screen.queryByRole("button", { name: "More like Interstellar" })).toBeNull();
+    });
+
+    test("is hidden when the title is unrated", async () => {
+      await renderWithRating(null);
+      expect(screen.queryByRole("button", { name: "More like Interstellar" })).toBeNull();
+    });
   });
 
   // Spec 0010 AC-4: TV-appropriate fields render for a TV show.

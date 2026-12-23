@@ -144,6 +144,16 @@ function RootStack() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="movie/[type]/[id]" options={{ presentation: "card" }} />
+      <Stack.Screen
+        name="more-like/[type]/[id]"
+        options={{
+          headerShown: true,
+          title: "More like this",
+          headerRight: () => <AppHeaderLogo />,
+          headerStyle: { backgroundColor: theme["bg-primary"] },
+          headerTintColor: theme["text-primary"],
+        }}
+      />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="showcase" />
       <Stack.Screen name="reactivate" />

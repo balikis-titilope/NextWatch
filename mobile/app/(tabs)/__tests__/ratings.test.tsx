@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { useDeleteRating } from "../../../hooks/useDeleteRating";
 import { useMyRatings } from "../../../hooks/useMyRatings";
 import { useRateMovie } from "../../../hooks/useRateMovie";
@@ -137,5 +138,35 @@ describe("RatingsScreen delete flow (spec 0008)", () => {
     expect(screen.getByText("Rate a few titles to see them here")).toBeOnTheScreen();
     expect(screen.queryByText("Titles")).not.toBeOnTheScreen();
     expect(screen.queryByText(/\d+ Titles/)).not.toBeOnTheScreen();
+  });
+});
+
+describe("RatingsScreen More like this", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (useRateMovie as jest.Mock).mockReturnValue(mockMutation());
+    (useDeleteRating as jest.Mock).mockReturnValue(mockMutation());
+  });
+
+  test("a 5 star row opens the more-like screen for that title", async () => {
+    (useMyRatings as jest.Mock).mockReturnValue(mockQuery({ data: [RATING], isSuccess: true }));
+
+    await render(<RatingsScreen />);
+    await userEvent.press(screen.getByRole("button", { name: "More like Arrival" }));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/more-like/[type]/[id]",
+      params: { type: "movie", id: "1", title: "Arrival" },
+    });
+  });
+
+  test("a 4 star row has no More like this link", async () => {
+    (useMyRatings as jest.Mock).mockReturnValue(
+      mockQuery({ data: [{ ...RATING, rating: 4 }], isSuccess: true }),
+    );
+
+    await render(<RatingsScreen />);
+
+    expect(screen.queryByRole("button", { name: "More like Arrival" })).toBeNull();
   });
 });
