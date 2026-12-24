@@ -242,7 +242,6 @@ function SimilarMoviesRow({
               posterUrl={posterUrl(card.poster_path)}
               title={card.title}
               variant="row"
-              score={card.predicted_score}
               mediaType={card.media_type}
               onPress={() => router.push(`/movie/${card.media_type}/${card.id}`)}
             />

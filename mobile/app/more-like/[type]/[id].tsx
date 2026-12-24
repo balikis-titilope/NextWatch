@@ -18,6 +18,9 @@ const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f"];
 // "Because you liked X", for any one title the user rated 4-5 stars. Home keeps
 // its own three rows; this screen is the same similar-titles call for a title
 // the user picks, shown as a full grid.
+// No match badge: the percentage from this endpoint is closeness to the source
+// title, not the user's own match score, so it would disagree with the detail
+// page (Home hides it on its Because rows for the same reason).
 export default function MoreLikeScreen() {
   const theme = useTheme();
   const { type, id, title } = useLocalSearchParams<{ type: string; id: string; title?: string }>();
@@ -70,7 +73,6 @@ export default function MoreLikeScreen() {
                     posterUrl={posterUrl(card.poster_path)}
                     title={card.title}
                     variant="grid"
-                    score={card.predicted_score}
                     mediaType={card.media_type}
                     onPress={() => router.push(`/movie/${card.media_type}/${card.id}`)}
                   />
